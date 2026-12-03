@@ -223,5 +223,5 @@
     "statsmodels": "0.15.0",
     "lightgbm": "4.7.0"
   },
-  "runtime_seconds": 57.2
+  "runtime_seconds": 50.0
 }
