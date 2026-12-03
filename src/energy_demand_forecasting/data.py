@@ -12,16 +12,33 @@ MAX_GAP_HOURS = 3  # longer gaps raise an error instead of being filled
 def load_demand_csv(path: str | Path) -> tuple[pd.Series, dict]:
     """Read the CSV written by data/download_data.py.
 
-    Returns an hourly, gap-free UTC series named ``demand_mwh`` and a small
-    dict with cleaning statistics (rows read, hours imputed).
+    Expects columns ``period_utc`` (ISO timestamp, UTC) and ``demand_mw`` (average MW
+    over the interval). 15-minute input is averaged to hours; an hour is kept only
+    if all four quarter-hours are present. Returns an hourly, gap-free UTC series
+    named ``demand_mwh`` (average MW per hour) and cleaning statistics.
     """
     df = pd.read_csv(path)
-    if not {"period_utc", "demand_mwh"}.issubset(df.columns):
-        raise ValueError("expected columns period_utc, demand_mwh")
+    if not {"period_utc", "demand_mw"}.issubset(df.columns):
+        raise ValueError("expected columns period_utc, demand_mw")
     idx = pd.to_datetime(df["period_utc"], utc=True)
-    s = pd.Series(df["demand_mwh"].astype(float).to_numpy(), index=idx, name="demand_mwh")
-    s = s[~s.index.duplicated(keep="first")].sort_index()
-    return clean_hourly(s)
+    s = pd.Series(df["demand_mw"].astype(float).to_numpy(), index=idx, name="demand_mw")
+    s = s[~s.index.duplicated(keep="first")].sort_index().dropna()
+    rows_read = int(len(s))
+    step = s.index.to_series().diff().dropna().median()
+    dropped = 0
+    if step < pd.Timedelta(hours=1):
+        per_hour = int(pd.Timedelta(hours=1) / step)
+        counts = s.resample("h").count()
+        complete = counts == per_hour
+        dropped = int(counts[~complete & (counts > 0)].sum())
+        hourly = s.resample("h").mean()[complete]
+    else:
+        hourly = s
+    hourly, stats = clean_hourly(hourly.rename("demand_mwh"))
+    stats["rows_read"] = rows_read
+    stats["input_resolution_minutes"] = int(step / pd.Timedelta(minutes=1))
+    stats["partial_hour_rows_dropped"] = dropped
+    return hourly, stats
 
 
 def clean_hourly(s: pd.Series) -> tuple[pd.Series, dict]:

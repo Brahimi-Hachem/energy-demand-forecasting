@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from energy_demand_forecasting.data import clean_hourly
+from energy_demand_forecasting.data import clean_hourly, load_demand_csv
 from energy_demand_forecasting.metrics import mae, mape, mean_std
 
 
@@ -34,3 +34,16 @@ def test_mean_std_uses_sample_std():
     m, s = mean_std([1.0, 2.0, 3.0, 4.0])
     assert m == pytest.approx(2.5)
     assert s == pytest.approx(np.std([1, 2, 3, 4], ddof=1))
+
+
+def test_load_demand_csv_averages_quarter_hours(tmp_path):
+    idx = pd.date_range("2024-01-01", periods=8, freq="15min", tz="UTC")  # 2 full hours
+    values = [1, 2, 3, 4, 5, 5, 5, 5]
+    df = pd.DataFrame({"period_utc": idx.strftime("%Y-%m-%dT%H:%M:%S%z"), "demand_mw": values})
+    path = tmp_path / "load.csv"
+    df.to_csv(path, index=False)
+    out, stats = load_demand_csv(path)
+    assert len(out) == 2
+    assert out.iloc[0] == pytest.approx(2.5)
+    assert out.iloc[1] == pytest.approx(5.0)
+    assert stats["input_resolution_minutes"] == 15

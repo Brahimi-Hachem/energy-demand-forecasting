@@ -204,7 +204,7 @@ def _sha256(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "--data", type=Path, default=Path("data/raw/eia_hourly_demand_CAL_2024.csv")
+        "--data", type=Path, default=Path("data/raw/elia_total_load_2024.csv")
     )
     parser.add_argument("--results", type=Path, default=Path("results.json"))
     parser.add_argument("--figure", type=Path, default=Path("figures/forecast_fold4.png"))
@@ -218,7 +218,7 @@ def main() -> None:
         frames[last],
         args.figure,
         f"Fold {last}: day-ahead forecasts (horizon {HORIZON_HOURS} h), "
-        f"{FOLD_DAYS} days, CAL 2024",
+        f"{FOLD_DAYS} days, Belgian total load 2024",
     )
     results = {
         "data": {

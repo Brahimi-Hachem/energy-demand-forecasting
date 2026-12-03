@@ -1,0 +1,227 @@
+{
+  "data": {
+    "file": "elia_total_load_2024.csv",
+    "sha256": "9279749dc6ee608a44c7291b52c5bfa6c3222010c00dd172709f4107c1606324",
+    "period_start": "2024-01-01 00:00:00+00:00",
+    "period_end": "2024-12-31 23:00:00+00:00",
+    "rows_read": 35136,
+    "hours_total": 8784,
+    "hours_imputed": 0,
+    "longest_gap_hours": 0,
+    "input_resolution_minutes": 15,
+    "partial_hour_rows_dropped": 0
+  },
+  "config": {
+    "horizon_hours": 24,
+    "season_hours": 168,
+    "sarima_order": [
+      1,
+      0,
+      1
+    ],
+    "sarima_seasonal_order": [
+      1,
+      1,
+      1,
+      24
+    ],
+    "sarima_window_hours": 672,
+    "n_folds": 4,
+    "fold_days": 28,
+    "origin": "00:00 UTC daily",
+    "lightgbm_params": {
+      "objective": "regression",
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_data_in_leaf": 20,
+      "seed": 42,
+      "deterministic": true,
+      "force_col_wise": true,
+      "num_threads": 1,
+      "verbosity": -1
+    }
+  },
+  "folds": [
+    {
+      "test_start": "2024-09-11 00:00:00+00:00",
+      "test_end_exclusive": "2024-10-09 00:00:00+00:00",
+      "n_origins": 28,
+      "n_points": 672,
+      "n_train_origins": 240,
+      "sarima_params": [
+        0.948997,
+        0.37142,
+        0.070544,
+        -0.907495,
+        24274.962181
+      ],
+      "seasonal_naive": {
+        "mae": 225.36021205357142,
+        "mape": 2.499901582836976
+      },
+      "sarima": {
+        "mae": 457.320928083993,
+        "mape": 5.096924935500808
+      },
+      "lightgbm": {
+        "mae": 241.61091270037062,
+        "mape": 2.5933830647372607
+      },
+      "fold": 1
+    },
+    {
+      "test_start": "2024-10-09 00:00:00+00:00",
+      "test_end_exclusive": "2024-11-06 00:00:00+00:00",
+      "n_origins": 28,
+      "n_points": 672,
+      "n_train_origins": 268,
+      "sarima_params": [
+        0.926769,
+        0.430442,
+        0.095032,
+        -0.948355,
+        26222.190517
+      ],
+      "seasonal_naive": {
+        "mae": 336.53257812499993,
+        "mape": 3.7063674352326146
+      },
+      "sarima": {
+        "mae": 530.4237904112617,
+        "mape": 5.775541598916626
+      },
+      "lightgbm": {
+        "mae": 280.2080863650902,
+        "mape": 3.0225449401658824
+      },
+      "fold": 2
+    },
+    {
+      "test_start": "2024-11-06 00:00:00+00:00",
+      "test_end_exclusive": "2024-12-04 00:00:00+00:00",
+      "n_origins": 28,
+      "n_points": 672,
+      "n_train_origins": 296,
+      "sarima_params": [
+        0.957846,
+        0.418372,
+        0.062048,
+        -0.807448,
+        25499.318731
+      ],
+      "seasonal_naive": {
+        "mae": 504.2295424107143,
+        "mape": 5.100714779947938
+      },
+      "sarima": {
+        "mae": 524.9943864892555,
+        "mape": 5.281668168236344
+      },
+      "lightgbm": {
+        "mae": 402.94361024846876,
+        "mape": 3.9826526357200813
+      },
+      "fold": 3
+    },
+    {
+      "test_start": "2024-12-04 00:00:00+00:00",
+      "test_end_exclusive": "2025-01-01 00:00:00+00:00",
+      "n_origins": 28,
+      "n_points": 672,
+      "n_train_origins": 324,
+      "sarima_params": [
+        0.954084,
+        0.440991,
+        0.075926,
+        -1.000056,
+        20730.541466
+      ],
+      "seasonal_naive": {
+        "mae": 485.5042447916668,
+        "mape": 5.133870514340309
+      },
+      "sarima": {
+        "mae": 486.70983779647713,
+        "mape": 5.016662802475193
+      },
+      "lightgbm": {
+        "mae": 384.7574016445501,
+        "mape": 4.069614948321367
+      },
+      "fold": 4
+    }
+  ],
+  "summary": {
+    "by_model": {
+      "seasonal_naive": {
+        "mae_mean": 387.9066443452381,
+        "mae_std": 131.80407879121535,
+        "mape_mean": 4.11021357808946,
+        "mape_std": 1.2629545496139798
+      },
+      "sarima": {
+        "mae_mean": 499.86223569524685,
+        "mae_std": 34.391772533343136,
+        "mape_mean": 5.2926993762822425,
+        "mape_std": 0.3404810916198243
+      },
+      "lightgbm": {
+        "mae_mean": 327.38000273961995,
+        "mae_std": 78.70525434694798,
+        "mape_mean": 3.417048897236148,
+        "mape_std": 0.7256741269987379
+      }
+    },
+    "paired": {
+      "lightgbm_vs_sarima": {
+        "relative_mae_gain_pct_per_fold": [
+          47.1682,
+          47.1728,
+          23.248,
+          20.9473
+        ],
+        "relative_mae_gain_pct_mean": 34.63406776492188,
+        "relative_mae_gain_pct_std": 14.506256149189534,
+        "mae_diff_mwh_per_fold": [
+          215.71,
+          250.2157,
+          122.0508,
+          101.9524
+        ],
+        "mae_diff_mwh_mean": 172.48223295562693,
+        "mae_diff_mwh_std": 71.7145214606234,
+        "folds_lightgbm_better": 4,
+        "n_folds": 4
+      },
+      "lightgbm_vs_seasonal_naive": {
+        "relative_mae_gain_pct_per_fold": [
+          -7.211,
+          16.7367,
+          20.0873,
+          20.751
+        ],
+        "relative_mae_gain_pct_mean": 12.590990227823369,
+        "relative_mae_gain_pct_std": 13.317718105892741,
+        "mae_diff_mwh_per_fold": [
+          -16.2507,
+          56.3245,
+          101.2859,
+          100.7468
+        ],
+        "mae_diff_mwh_mean": 60.526641605618195,
+        "mae_diff_mwh_std": 55.351611615769464,
+        "folds_lightgbm_better": 3,
+        "n_folds": 4
+      }
+    }
+  },
+  "figure": "figures/forecast_fold4.png",
+  "versions": {
+    "python": "3.12.10",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0"
+  },
+  "runtime_seconds": 57.2
+}
