@@ -5,7 +5,7 @@
 Hourly electricity demand on the Belgian grid (2024): seasonal naive vs SARIMA vs LightGBM with lag and calendar features, compared with a 4-fold rolling-origin backtest.
 
 ## Problem
-TODO(CEO): write the "why" paragraph: why hourly load forecasts matter, who uses them, and why this comparison.
+Grid operators need hourly demand forecasts a day ahead to plan reserves and balance the grid, and suppliers and traders use them to place day-ahead market bids. A forecast error costs money: a shortfall has to be bought back at imbalance prices, so a few hundred megawatts of error is a real expense. Before I trust a more complex model, I want to know whether it beats the simple rules people actually use, such as 'same hour last week'. This comparison uses a rolling backtest over several time blocks instead of one split, so a model has to beat both seasonal naive and SARIMA consistently to count as an improvement.
 
 The question: does a gradient-boosting model with lag features beat a classical SARIMA and a seasonal naive baseline on hourly demand, and is the gap stable across time?
 
@@ -28,7 +28,7 @@ Why this source: the first choice, Open Power System Data, had no stated data li
 - **Leakage rule.** Every feature for target `t` is built from positions before the forecast origin, or from the calendar. `tests/test_features.py` changes the future values and checks that the features do not move.
 - **Metrics.** MAE (MW) and MAPE (%) per fold. Mean and sample standard deviation (ddof=1) across the four folds. LightGBM is also compared with each baseline fold by fold (relative MAE gain).
 
-TODO(CEO): write the leakage-check explanation in your own words (how you checked it, what the test does and does not prove).
+For a 24-hour-ahead forecast made at 00:00 on day D, the last load I may use is 23:00 on day D-1. So every lag has to be at least 24 hours back: for each target hour, the latest same-hour value comes from day D-1 or earlier, and the one- and two-week lags are always in the past. Calendar features (hour, weekday, month, weekend) are known in advance, so they are allowed. I do not use any statistic computed over the target day or the test window. The leakage test in `tests/test_features.py` adds 1,000 MW to every load value from the origin onward and checks that the feature table for that origin does not change, while the target does. That shows the origin feature code never reads a value at or after the origin. It does not prove the rest of the pipeline is leak-free: the train/test split (training origins must end before the test block), the SARIMA fit window and the choice of training origins are checked by reading the code, not by a test. It also assumes the data for 23:00 is published in time for a 00:00 forecast; a real publication delay would make the features staler than in this backtest.
 
 ## Results
 Numbers below come from `results.json` (run of `python -m energy_demand_forecasting.backtest`, 24 h day-ahead, 672 origin-hour forecasts per fold, 58 s on CPU).
@@ -54,7 +54,9 @@ Paired, fold by fold:
 - LightGBM vs SARIMA: LightGBM has lower MAE in 4 of 4 folds. Relative MAE gain 47.2%, 47.2%, 23.2%, 20.9% (mean 34.6%, std 14.5 points).
 - LightGBM vs seasonal naive: lower MAE in 3 of 4 folds. Relative gain −7.2% (fold 1, worse), 16.7%, 20.1%, 20.8% (mean 12.6%, std 13.3 points).
 
-TODO(CEO): interpret the fold-to-fold results. The hook question "is a 3% gain real?" is answered by the per-fold gains and their spread, not by one number.
+Fold 1 is the only fold where LightGBM loses to seasonal naive (241.6 MW vs 225.4 MW, a 7.2% loss). Over its 28 days LightGBM is worse on 16 of 28 days, and its average forecast is 102 MW below actual (seasonal naive: 16 MW below). Most of the extra error is in the morning, where LightGBM's MAE at 06:00 UTC is 405 MW against 186 MW for seasonal naive. The window contains no national public holiday; 27 September is a regional holiday in French-speaking Belgium, and I have not checked its load effect. I checked these facts and found no confirmed cause; a likely explanation (a level or morning-profile shift that the training data does not cover well) is untested, so the cause is unconfirmed.
+
+Is the gain real? Against SARIMA, LightGBM wins all four folds, with relative MAE gains of 47.2%, 47.2%, 23.2% and 20.9% (mean 34.6%, std 14.5 points), so the gap is far larger than 3%. Against seasonal naive, the gain averages 12.6% with a std of 13.3 points (-7.2%, 16.7%, 20.1%, 20.8%): it wins three of four folds but is not uniform. With four folds that share training history, this is consistent evidence, not a significance test. The honest claim is that LightGBM beats both baselines on average here, with the gain against seasonal naive being much less certain than the gain against SARIMA.
 
 Figure: `figures/forecast_fold4.png` (fold 4, day-ahead forecasts stitched over 28 days).
 
