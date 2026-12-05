@@ -67,7 +67,7 @@ Figure: `figures/forecast_fold4.png` (fold 4, day-ahead forecasts stitched over 
 .\.venv\Scripts\python data\download_data.py
 .\.venv\Scripts\python -m energy_demand_forecasting.backtest
 ```
-Runs on CPU only. Tested on this machine (Windows 11, Python 3.12). Tested on a clean clone: no (not yet).
+Runs on CPU only. Tested on this machine (Windows 11, Python 3.12). Tested on a clean clone: yes.
 
 ## Project structure
 ```
