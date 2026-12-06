@@ -43,7 +43,7 @@ from .models import (  # noqa: E402
     seasonal_naive,
 )
 
-# 24h day-ahead (CEO choice).
+# 24h day-ahead.
 HORIZON_HOURS = 24
 SEASON_HOURS = 168
 SARIMA_ORDER = (1, 0, 1)

@@ -21,7 +21,7 @@ Raw data is not committed. Run `data/download_data.py` (see `data/README.md`). N
 Why this source: the first choice, Open Power System Data, had no stated data licence; EIA (U.S.) returned HTTP 503 on every request on 2026-12-03, so it was dropped (see `data/README.md`).
 
 ## Approach
-- **Setup.** Hourly series in UTC (15-minute data averaged to hours). Expanding training window. Four consecutive 28-day test blocks ending at the last hour of 2024. Forecast origins at 00:00 UTC every day; each origin forecasts the next 24 hours (day-ahead, CEO choice).
+- **Setup.** Hourly series in UTC (15-minute data averaged to hours). Expanding training window. Four consecutive 28-day test blocks ending at the last hour of 2024. Forecast origins at 00:00 UTC every day; each origin forecasts the next 24 hours (day-ahead).
 - **Seasonal naive.** `y(t) = y(t - 168 h)`, same hour one week earlier.
 - **SARIMA.** `SARIMA(1,0,1)(1,1,1)[24]` on the last 672 hours before the test block. Parameters are estimated once per fold; each origin re-runs the Kalman filter over its own 672-hour window with those fixed parameters. Chosen for CPU runtime. Order not tuned.
 - **LightGBM.** One direct model per fold (`horizon_step` is a feature). Features: demand at the same hour of the last known day, demand one and two weeks before the target hour, last observed value, mean of the last 24 h and last 168 h, hour, day of week, month, weekend flag. Trained on all origins whose whole 24-hour block ends before the test block starts. Hyperparameters fixed (400 rounds, learning rate 0.05, 31 leaves), not tuned.
