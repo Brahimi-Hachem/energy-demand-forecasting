@@ -11,7 +11,7 @@ Raw data is git-ignored and is not committed. Only `download_data.py` is in the 
 - Attribution: "Elia Transmission Belgium SA, Elia Open Data (ods001), CC BY 4.0".
 - No account or API key needed.
 - Sources tried and dropped: Open Power System Data (no licence stated on the package page); U.S. EIA API
-  (HTTP 503 on every request on 2026-12-03). Details in `05-portfolio/dataset-licences.md`.
+  (HTTP 503 on every request on 2026-12-03).
 
 ## Download
 ```powershell

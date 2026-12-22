@@ -1,4 +1,4 @@
-"""Load and clean the hourly demand series (UTC, MWh)."""
+"""Load and clean the hourly demand series (UTC, average MW per hour)."""
 
 from __future__ import annotations
 

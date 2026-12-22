@@ -11,7 +11,7 @@ Design
   with those fixed parameters (no re-estimation inside a fold).
 - LightGBM: one direct model per fold, trained on origins whose whole forecast
   block ends before the test block starts.
-- Metrics: MAE (MWh) and MAPE (%) per fold, then mean and sample std over folds.
+- Metrics: MAE (MW) and MAPE (%) per fold, then mean and sample std over folds.
 """
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ def plot_forecast(frame: pd.DataFrame, path: Path, title: str) -> None:
     ax.plot(frame.index, frame["sarima"], lw=1.0, label="SARIMA")
     ax.plot(frame.index, frame["seasonal_naive"], lw=0.9, ls="--", label="seasonal naive")
     ax.set_title(title)
-    ax.set_ylabel("demand (MWh)")
+    ax.set_ylabel("demand (MW)")
     ax.legend(loc="upper left", ncol=4, fontsize=8)
     ax.grid(alpha=0.3)
     fig.tight_layout()
